@@ -1,0 +1,26 @@
+# Backend Framework
+fastapi
+uvicorn
+# Environment Variables
+python-dotenv
+# HTTP Requests
+requests
+# Google APIs (Gmail + Calendar)
+google-api-python-client
+google-auth
+google-auth-oauthlib
+google-auth-httplib2
+# LangChain (Agent + LLM Handling)
+langchain
+langchain-community
+# LLM Providers
+groq
+openai
+# Data Handling
+pydantic
+# Email Parsing
+beautifulsoup4
+# Date & Time Handling
+python-dateutil
+# CORS (for frontend connection)
+fastapi[all]

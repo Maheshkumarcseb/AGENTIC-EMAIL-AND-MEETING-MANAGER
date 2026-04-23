@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Email Assistant</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="container">
+    <header>
+        <h1> AI Email Assistant</h1>
+        <p>Automate Emails & Meetings Smartly</p>
+    </header>
+    <div class="controls">
+        <button class="primary-btn" onclick="runAgent()"> Run Agent</button>
+        <button class="secondary-btn" onclick="loadMeetings()">Show Meetings</button>
+    </div>
+    <div id="output" class="card">
+        <p class="placeholder">Click "Run Agent" to start processing</p>
+    </div>
+</div>
+
+<script>
+
+async function loadMeetings() {
+    const output = document.getElementById("output");
+
+    output.innerHTML = "<p class='loading'> Loading meetings...</p>";
+
+    const res = await fetch("/meetings");
+    const data = await res.json();
+
+    let html = "<h2> Upcoming Meetings</h2>";
+
+    if (data.length === 0) {
+        html += "<p>No meetings found.</p>";
+    } else {
+        data.forEach(m => {
+            html += `
+                <div class="meeting">
+                    <h3>${m.summary}</h3>
+                    <p>${m.start}</p>
+                    <a href="${m.link}" target="_blank">Join / Open</a>
+                </div>
+            `;
+        });
+    }
+
+    output.innerHTML = html;
+}
+
+async function runAgent() {
+    const output = document.getElementById("output");
+
+    output.innerHTML = "<p class='loading'> Processing email...</p>";
+
+    try {
+        const res = await fetch("/run-agent", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ trigger: "run" })
+        });
+
+        const data = await res.json();
+
+        if (data.status === "success") {
+            output.innerHTML = `
+                <h2 class="success"> ${data.message}</h2>
+
+                <div class="section">
+                    <h3> Email</h3>
+                    <p>${data.email}</p>
+                </div>
+
+                <div class="section">
+                    <h3> Decision</h3>
+                    <p>${data.decision}</p>
+                </div>
+
+                <div class="section">
+                    <h3> Reply Sent</h3>
+                    <p>${data.reply}</p>
+                </div>
+
+                ${data.event_link ? `
+                    <div class="section">
+                        <h3> Event</h3>
+                        <a href="${data.event_link}" target="_blank">Open Event</a>
+                    </div>
+                ` : ""}
+
+                ${data.meet_link ? `
+                    <div class="section">
+                        <h3> Google Meet</h3>
+                        <a href="${data.meet_link}" target="_blank">Join Meeting</a>
+                    </div>
+                ` : ""}
+            `;
+        }
+
+        else if (data.status === "no_email") {
+            output.innerHTML = `<p class="warning"> ${data.message}</p>`;
+        }
+
+        else if (data.status === "no_sender") {
+            output.innerHTML = `<p class="warning"> ${data.message}</p>`;
+        }
+
+        else {
+            output.innerHTML = `<p class="error"> ${data.message}</p>`;
+        }
+
+    } catch (err) {
+        output.innerHTML = `<p class="error"> ${err}</p>`;
+    }
+}
+</script>
+</body>
+</html>
